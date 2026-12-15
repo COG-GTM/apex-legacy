@@ -46,6 +46,7 @@ force-app/main/default/
 - [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli) (`sf`) v2; install with `npm install --global @salesforce/cli` (needs a current Node.js LTS, e.g. Node 24).
 - A Salesforce org to deploy to: a Developer Edition org, sandbox, or scratch org from a Dev Hub. Source API version is `59.0` (see `sfdx-project.json`).
 - The target org must already have **Person Accounts** enabled (the Apex uses `PersonBirthdate`, `PersonEmail`) and these Account fields, which this repo does not deploy: `KYC_Status__c` (values `Pending`, `Verified`, ...), `KYC_Verified_Date__c` and `SIN_Hash__pc` (person-account text field). Without them the deploy fails Apex compilation.
+- This is a sample of the legacy org, not a complete package: the `Status__c` picklists on `Loan_Application__c` and `Transaction_Dispute__c` have no value set (add values before deploying to a fresh org), and KYC verification calls out to an `Identity_Provider` named credential that must exist in the org.
 
 ### Setup
 
