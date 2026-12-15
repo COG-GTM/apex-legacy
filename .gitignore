@@ -3,3 +3,4 @@ target/
 .sfdx/
 .sf/
 .vscode/
+mdapi-out/

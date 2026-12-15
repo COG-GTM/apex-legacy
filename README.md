@@ -38,3 +38,44 @@ force-app/main/default/
    escalated to a Case with a 48-hour SLA; all others get 10 business days.
 4. **Onboarding dedupe** — onboarding matches existing clients by SIN hash +
    date of birth before creating a new `Account`.
+
+## Getting started
+
+### Prerequisites
+
+- [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli) (`sf`) v2; install with `npm install --global @salesforce/cli` (needs a current Node.js LTS, e.g. Node 24).
+- A Salesforce org to deploy to: a Developer Edition org, sandbox, or scratch org from a Dev Hub. Source API version is `59.0` (see `sfdx-project.json`).
+
+### Setup
+
+```bash
+git clone https://github.com/COG-GTM/apex-legacy.git
+cd apex-legacy
+sf org login web --alias apex-legacy --set-default   # opens a browser to sign in to your org
+```
+
+### Build
+
+There is no compile step outside Salesforce; Apex compiles on deploy. To check the source converts cleanly to a Metadata API package (no org needed):
+
+```bash
+sf project convert source --source-dir force-app --output-dir mdapi-out
+```
+
+### Run (deploy to an org)
+
+```bash
+sf project deploy start --source-dir force-app --target-org apex-legacy
+```
+
+Add `--dry-run --test-level RunLocalTests` to validate the deploy and run the tests without saving changes.
+
+### Test
+
+Run the Apex tests (`LoanApplicationServiceTest`, `TransactionDisputeServiceTest`) in the org after deploying:
+
+```bash
+sf apex run test --test-level RunLocalTests --code-coverage --result-format human --wait 10 --target-org apex-legacy
+```
+
+The org commands (`login`, `deploy`, `apex run test`) need a Salesforce org and credentials. CI (`.github/workflows/ci.yml`) runs `mvn -B test` in `cai-platform/` once that migration target exists, and skips otherwise.
