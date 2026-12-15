@@ -45,8 +45,8 @@ force-app/main/default/
 
 - [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli) (`sf`) v2; install with `npm install --global @salesforce/cli` (needs a current Node.js LTS, e.g. Node 24).
 - A Salesforce org to deploy to: a Developer Edition org, sandbox, or scratch org from a Dev Hub. Source API version is `59.0` (see `sfdx-project.json`).
-- The target org must already have **Person Accounts** enabled, with a Person Account record type as the running user's default Account record type (the Apex and tests insert Accounts without a `RecordTypeId` and use `PersonBirthdate`, `PersonEmail`), and these Account fields, which this repo does not deploy: `KYC_Status__c` (values `Pending`, `Verified`, ...), `KYC_Verified_Date__c` (Date, not Date/Time) and `SIN_Hash__pc` (person-account text field). Without these the deploy fails Apex compilation or the Apex tests fail.
-- This is a sample of the legacy org, not a complete package: the `Status__c` picklists on `Loan_Application__c` and `Transaction_Dispute__c` have no value set; before running the code in a fresh org, add these values: `Loan_Application__c.Status__c`: `Draft`, `Submitted`, `Approved`, `Declined`, `Funded`, `Cancelled`; `Transaction_Dispute__c.Status__c`: `Open`, `Escalated`, and KYC verification calls out to an `Identity_Provider` named credential that must exist in the org.
+- The target org must already have **Person Accounts** enabled, with a Person Account record type as the running user's default Account record type (the Apex and tests insert Accounts without a `RecordTypeId` and use `PersonBirthdate`, `PersonEmail`), and these Account fields, which this repo does not deploy: `KYC_Status__c` (picklist values `Pending`, `Verified`, `Failed`, `Error`), `KYC_Verified_Date__c` (Date, not Date/Time) and `SIN_Hash__pc` (person-account text field). Without these the deploy fails Apex compilation or the Apex tests fail.
+- This is a sample of the legacy org, not a complete package: the `Status__c` picklists on `Loan_Application__c` and `Transaction_Dispute__c` have no value set; before running the code in a fresh org, add these values: `Loan_Application__c.Status__c`: `Draft`, `Submitted`, `Approved`, `Declined`, `Funded`, `Cancelled`; `Transaction_Dispute__c.Status__c`: `Open`, `Escalated`. If `Case.Origin` is a restricted picklist, it also needs a `Dispute Intake` value (dispute escalation creates a Case with that origin), and KYC verification calls out to an `Identity_Provider` named credential that must exist in the org.
 
 ### Setup
 
@@ -72,7 +72,7 @@ sf project convert source --source-dir force-app --output-dir mdapi-out
 sf project deploy start --source-dir force-app --target-org apex-legacy
 ```
 
-Add `--dry-run --test-level RunSpecifiedTests --tests LoanApplicationServiceTest --tests TransactionDisputeServiceTest` to validate the deploy and run the tests without saving changes.
+Add `--dry-run --test-level RunLocalTests` to validate the deploy and run the tests without saving changes.
 
 ### Test
 
